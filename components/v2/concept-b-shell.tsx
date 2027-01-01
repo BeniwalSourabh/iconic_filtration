@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Download, Mail, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { IndustrialNav } from "./industrial-nav";
+import { getV2ProductImage } from "./product-utils";
 import { ConceptBMobileMenu } from "@/components/v2/concept-b-mobile-menu";
 import { ContactNumberSelector } from "@/components/v2/contact-number-selector";
 import { companyContact } from "@/data/company-contact";
 import { companyPartners, getCompanyProductHref } from "@/data/company-partners";
-import { productTaxonomy } from "@/data/product-taxonomy";
+import { productRecords, productTaxonomy } from "@/data/product-taxonomy";
 import { brand } from "@/lib/design-system";
 
 const links = [
@@ -15,7 +17,7 @@ const links = [
   { label: "Industries", href: "/industries" },
   { label: "Resources", href: "/downloads" },
   { label: "About", href: "/about" },
-  { label: "Contact Us", href: "/contact" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export function ConceptBShell({ children }: { children: React.ReactNode }) {
@@ -31,6 +33,15 @@ export function ConceptBShell({ children }: { children: React.ReactNode }) {
 export function ConceptBHeader() {
   return (
     <header className="b2-header">
+      <div className="industrial-topbar">
+        <div className="b2-wrap industrial-topbar-inner">
+          <span><MapPin size={13}/> Delhi &amp; Noida · India &amp; international supply</span>
+          <div>
+            <a href={companyContact.phoneHref}><Phone size={13}/> {companyContact.phoneNumbers[0].display}</a>
+            <a href={companyContact.emailHref}><Mail size={13}/> {companyContact.email}</a>
+          </div>
+        </div>
+      </div>
       <div className="b2-nav">
         <Link href="/" className="b2-brand">
           <span className="b2-brand-mark">
@@ -41,20 +52,12 @@ export function ConceptBHeader() {
             <span className="b2-brand-sub">AND ENGINEERS LLP</span>
           </span>
         </Link>
-        <nav className="b2-menu" aria-label="Primary navigation">
-          {links.map((item) => (
-            <Link key={item.href} href={item.href}>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <IndustrialNav links={links} products={["ro-membranes", "ro-housings", "dosing-pumps", "wastewater-filtration-systems"].flatMap(slug => {
+          const product = productRecords.find(item => item.slug === slug);
+          return product ? [{ name: product.name, slug: product.slug, image: getV2ProductImage(product) }] : [];
+        })} />
         <div className="b2-actions">
-          <Link href="/downloads" className="b2-ghost">
-            <Download className="h-4 w-4" /> Resources
-          </Link>
-          <Link href="/request-quote" className="b2-button">
-            Request Quote <ArrowRight className="h-4 w-4" />
-          </Link>
+          <Link href="/request-quote" className="b2-button">Request quote <ArrowUpRight size={17} /></Link>
         </div>
         <ConceptBMobileMenu links={links} />
       </div>
@@ -63,10 +66,11 @@ export function ConceptBHeader() {
 }
 
 export function ConceptBBrandRail() {
-  const brands = [...companyPartners, ...companyPartners];
+  const brands = companyPartners;
 
   return (
     <section className="b2-brand-rail" aria-label="Partner brands">
+      <div className="industrial-brand-head">Partner brands</div>
       <div className="b2-brand-track">
         {brands.map((company, index) => (
           <Link key={`${company.slug}-${index}`} href={getCompanyProductHref(company)} className="b2-logo-tile">

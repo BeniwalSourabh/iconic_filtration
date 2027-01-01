@@ -1,221 +1,114 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BarChart3, Filter, SlidersHorizontal } from "lucide-react";
-import { ConceptBPageHero, ConceptBSectionHead } from "@/components/v2/concept-b-shell";
+import { ArrowRight, ArrowUpRight, Filter, PackageSearch, Search, SlidersHorizontal } from "lucide-react";
+import { ConceptBPageHero } from "@/components/v2/concept-b-shell";
 import { getV2ProductBrand, getV2ProductImage } from "@/components/v2/product-utils";
-import { companyPartners } from "@/data/company-partners";
-import { industryPages } from "@/data/site-content";
+import { companyPartners, getCompanyProductsForProduct } from "@/data/company-partners";
 import { productRecords, productTaxonomy } from "@/data/product-taxonomy";
 
-type ConceptBProductsPageProps = {
-  searchParams?: Promise<{
-    query?: string;
-    brand?: string;
-    family?: string;
-    industry?: string;
-    application?: string;
-    flow?: string;
-    pressure?: string;
-    micron?: string;
-  }>;
-};
+type ProductSearch = Record<string, string | string[] | undefined>;
 
-const categoryEntrances = productTaxonomy
-  .map((family) => ({ family, product: productRecords.find((product) => product.family.slug === family.slug) }))
-  .filter((item) => item.product);
+function value(params: ProductSearch | undefined, name: string) {
+  const item = params?.[name];
+  return (typeof item === "string" ? item : item?.[0] ?? "").trim();
+}
 
-export default async function ConceptBProductsPage({ searchParams }: ConceptBProductsPageProps) {
+export default async function ConceptBProductsPage({ searchParams }: { searchParams?: Promise<ProductSearch> }) {
   const params = await searchParams;
-  const query = params?.query?.trim().toLowerCase() ?? "";
-  const brand = params?.brand ?? "";
-  const family = params?.family ?? "";
-  const industry = params?.industry ?? "";
+  const query = value(params, "query");
+  const brand = value(params, "brand");
+  const family = value(params, "family");
+  const category = value(params, "category");
+  const application = value(params, "application");
 
-  const products = productRecords.filter((product) => {
-    const brandName = getV2ProductBrand(product);
-    const searchable = [
-      product.name,
-      product.description,
-      product.applicationHint,
-      product.family.name,
-      product.applications.join(" "),
-      brandName,
-      industry,
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    return (
-      (!query || searchable.includes(query)) &&
-      (!brand || brandName.toLowerCase() === brand.toLowerCase()) &&
-      (!family || product.family.slug === family)
-    );
+  const products = productRecords.filter(product => {
+    const brandNames = new Set([getV2ProductBrand(product), ...getCompanyProductsForProduct(product.slug).map(item => item.company.name)]);
+    const haystack = [
+      product.name, product.description, product.applicationHint, product.family.name,
+      ...product.applications, ...product.selectionNotes, ...brandNames,
+    ].join(" ").toLowerCase();
+    return (!query || query.toLowerCase().split(/\s+/).every(part => haystack.includes(part)))
+      && (!brand || [...brandNames].some(item => item.toLowerCase() === brand.toLowerCase()))
+      && (!family || family === product.family.slug)
+      && (!category || category === product.slug)
+      && (!application || application.toLowerCase().split(/\s+/).every(part => haystack.includes(part)));
   });
 
-  return (
-    <>
-      <ConceptBPageHero
-        eyebrow="Product portal"
-        title="Find, compare, and request water filtration products faster."
-        description="Explore the product catalogue through visual categories, technical filters, compact product cards, and quote-first navigation."
-        action={
-          <div className="b2-hero-panel">
-            <span className="b2-icon-disc">
-              <BarChart3 className="h-5 w-5" />
-            </span>
-            <h2 className="mt-5 text-2xl font-black">Comparison-ready catalogue</h2>
-            <p className="mt-3 text-sm leading-6 text-white/70">
-              Shortlist products and request a quote from the same browsing flow.
-            </p>
-          </div>
-        }
-      />
+  const brandOptions = [...new Set([...companyPartners.map(company => company.name), ...productRecords.map(getV2ProductBrand)])].sort();
+  const families = [{ name: "All products", slug: "" }, ...productTaxonomy];
+  function familyHref(slug: string) {
+    const queryParams = new URLSearchParams();
+    if (slug) queryParams.set("family", slug);
+    if (query) queryParams.set("query", query);
+    if (brand) queryParams.set("brand", brand);
+    if (application) queryParams.set("application", application);
+    return queryParams.size ? `/products?${queryParams}` : "/products";
+  }
 
-      <section className="b2-band-tight">
-        <div className="b2-wrap">
-          <form>
-            <div className="b2-filter-dock">
-              <label className="b2-field">
-                <span>Search products</span>
-                <input name="query" className="b2-input" placeholder="RO membrane, dosing pump, pressure vessel..." defaultValue={params?.query ?? ""} />
-              </label>
-              <label className="b2-field">
-                <span>Brand</span>
-                <select name="brand" className="b2-select" defaultValue={brand}>
-                  <option value="">All brands</option>
-                  {companyPartners.map((company) => (
-                    <option key={company.slug} value={company.name}>
-                      {company.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="b2-field">
-                <span>Category</span>
-                <select name="family" className="b2-select" defaultValue={family}>
-                  <option value="">All categories</option>
-                  {productTaxonomy.map((item) => (
-                    <option key={item.slug} value={item.slug}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="b2-field">
-                <span>Industry</span>
-                <select name="industry" className="b2-select" defaultValue={industry}>
-                  <option value="">Any industry</option>
-                  {industryPages.slice(0, 10).map((item) => (
-                    <option key={item.slug} value={item.name}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button className="b2-button" type="submit">
-                Filter <Filter className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-4 b2-grid-4">
-              <label className="b2-field">
-                <span>Application</span>
-                <input name="application" className="b2-input" placeholder="Boiler feed, process RO..." defaultValue={params?.application ?? ""} />
-              </label>
-              <label className="b2-field">
-                <span>Flow Rate</span>
-                <input name="flow" className="b2-input" placeholder="25 m3/hr" defaultValue={params?.flow ?? ""} />
-              </label>
-              <label className="b2-field">
-                <span>Pressure</span>
-                <input name="pressure" className="b2-input" placeholder="4 bar, 10 bar..." defaultValue={params?.pressure ?? ""} />
-              </label>
-              <label className="b2-field">
-                <span>Micron Rating</span>
-                <input name="micron" className="b2-input" placeholder="5 micron, 0.03 micron..." defaultValue={params?.micron ?? ""} />
-              </label>
-            </div>
-          </form>
+  return <>
+    <ConceptBPageHero eyebrow="Product catalogue" title="Find the right filtration equipment." description="Explore water-treatment products from our existing catalogue. Browse product categories, compare application guidance and request technical information." action={<Link href="/request-quote" className="b2-button">Talk to our team <ArrowUpRight size={18}/></Link>} />
+    <section className="b2-band-tight industrial-product-list">
+      <div className="b2-wrap">
+        <form action="/products" className="industrial-filter-form">
+          <label className="b2-field">
+            <span>Search products</span>
+            <div className="industrial-search-field"><Search size={17}/><input className="b2-input" name="query" type="search" placeholder="RO membranes, dosing pumps..." defaultValue={query}/></div>
+          </label>
+          <label className="b2-field">
+            <span>Brand</span>
+            <select className="b2-select" name="brand" defaultValue={brand}>
+              <option value="">All brands</option>
+              {brandOptions.map(name => <option key={name}>{name}</option>)}
+            </select>
+          </label>
+          <label className="b2-field">
+            <span>Application</span>
+            <input className="b2-input" name="application" placeholder="e.g. boiler feed" defaultValue={application}/>
+          </label>
+          <label className="b2-field">
+            <span>Product family</span>
+            <select className="b2-select" name="family" defaultValue={family}>
+              <option value="">All families</option>
+              {productTaxonomy.map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}
+            </select>
+          </label>
+          {category && <input type="hidden" name="category" value={category}/>}
+          <button type="submit" className="b2-button">Apply filters <Filter size={17}/></button>
+        </form>
+        <div className="industrial-filter-tabs" aria-label="Product families">
+          {families.map(item => <Link key={item.slug} href={familyHref(item.slug)} className={item.slug === family ? "active" : ""} aria-current={item.slug === family ? "page" : undefined}>{item.name}</Link>)}
         </div>
-      </section>
-
-      <section className="b2-band b2-band-warm">
-        <div className="b2-wrap">
-          <ConceptBSectionHead
-            eyebrow="Product discovery"
-            title="Modern industrial product portal"
-          />
-          <div className="b2-mosaic">
-            {categoryEntrances.map(({ family, product }) => {
-              if (!product) {
-                return null;
-              }
-
-              const image = getV2ProductImage(product);
-
-              return (
-                <Link key={family.slug} href={`/products?family=${family.slug}`} className="b2-category">
-                  <Image src={image.src} alt={image.alt} fill sizes="(max-width: 720px) 100vw, 45vw" />
-                  <span className="b2-category-body">
-                    <h3>{family.name}</h3>
-                    {family.description ? <p>{family.description}</p> : null}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
+        <div className="industrial-results-head">
+          <h2>{products.length} {products.length === 1 ? "product" : "products"}{category ? " in this category" : ""}</h2>
+          <div>{(query || brand || family || category || application) && <Link href="/products">Clear filters</Link>}</div>
         </div>
-      </section>
-
-      <section className="b2-band">
-        <div className="b2-wrap">
-          <div className="b2-grid-3">
-            {products.map((product) => {
-              const image = getV2ProductImage(product);
-
-              return (
-                <article key={product.slug} className="b2-product">
-                  <div className="b2-product-media">
-                    <Image src={image.src} alt={image.alt} fill sizes="390px" />
-                  </div>
-                  <div className="b2-product-body">
-                    <div className="b2-pill-row">
-                      <span className="b2-pill">{getV2ProductBrand(product)}</span>
-                      <span className="b2-pill">{product.family.name}</span>
-                    </div>
-                    <h3>{product.name}</h3>
-                    <p>{product.applicationHint}</p>
-                    <div className="b2-product-actions">
-                      <Link href={`/products/${product.slug}`} className="b2-link-chip">
-                        View Details <ArrowRight className="h-4 w-4" />
-                      </Link>
-                      <Link href={`/request-quote?product=${encodeURIComponent(product.name)}`} className="b2-link-chip b2-link-strong">
-                        Quote
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="b2-band b2-band-dark">
-        <div className="b2-wrap b2-page-hero-grid">
-          <div>
-            <span className="b2-kicker">Compare products</span>
-            <h2 className="b2-title">Need to compare specifications before enquiry?</h2>
-            <p className="b2-lead">
-              Shortlist brand, application, flow, pressure, and material requirements. ICONIC can help compare options
-              from available catalogue data and approved datasheets.
-            </p>
-          </div>
-          <Link href="/contact" className="b2-button">
-            Ask for Comparison Help <SlidersHorizontal className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
-    </>
-  );
+        {products.length ? <div className="b2-grid-3 industrial-products-grid">
+          {products.map(product => {
+            const image = getV2ProductImage(product);
+            return <article key={product.slug} className="b2-product">
+              <Link href={`/products/${product.slug}`} className="b2-product-media">
+                <Image src={image.src} alt={image.alt} fill sizes="(max-width: 720px) 90vw, (max-width: 1100px) 45vw, 370px"/>
+              </Link>
+              <div className="b2-product-body">
+                <div className="b2-pill-row"><span className="b2-pill">{getV2ProductBrand(product)}</span><span className="b2-pill">{product.family.name}</span></div>
+                <h3>{product.name}</h3><p>{product.applicationHint}</p>
+                <div className="b2-product-actions">
+                  <Link href={`/products/${product.slug}`} className="b2-link-chip">View details <ArrowRight size={15}/></Link>
+                  <Link href={`/request-quote?product=${encodeURIComponent(product.name)}`} className="b2-link-chip b2-link-strong">Get quote</Link>
+                </div>
+              </div>
+            </article>;
+          })}
+        </div> : <div className="industrial-empty">
+          <PackageSearch size={43}/><h3>No matching products</h3><p>Try a different keyword or clear the filters to browse the complete catalogue.</p><Link href="/products" className="b2-button">Clear filters</Link>
+        </div>}
+      </div>
+    </section>
+    <section className="industrial-cta">
+      <div className="b2-wrap industrial-cta-grid">
+        <div><span className="b2-kicker">Technical selection</span><h2>Need to confirm specifications?</h2><p>Share flow, pressure, micron rating and application requirements with our team for verified product guidance.</p></div>
+        <Link href="/request-quote" className="b2-button">Request technical support <SlidersHorizontal size={18}/></Link>
+      </div>
+    </section>
+  </>;
 }

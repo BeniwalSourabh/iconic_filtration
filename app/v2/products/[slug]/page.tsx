@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2, Download, FileText, HelpCircle, Layers3, MessageSquareText, ShieldCheck } from "lucide-react";
+import { IndustrialModel, type EquipmentModelKind } from "@/components/v2/industrial-model";
 import { ConceptBSectionHead } from "@/components/v2/concept-b-shell";
 import { getV2ProductBrand, getV2ProductImage, getV2RelatedProducts } from "@/components/v2/product-utils";
 import { getCompanyProductsForProduct } from "@/data/company-partners";
@@ -26,6 +27,14 @@ export default async function ConceptBProductDetailPage({ params }: ConceptBProd
 
   const image = getV2ProductImage(product);
   const brand = getV2ProductBrand(product);
+  const modelKinds: Record<string, EquipmentModelKind> = {
+    "ro-membranes": "membrane",
+    "domestic-ro-membranes": "membrane",
+    "ro-housings": "housing",
+    "dosing-pumps": "pump",
+    "wastewater-filtration-systems": "ultrafiltration",
+  };
+  const kind = modelKinds[slug];
   const companyProducts = getCompanyProductsForProduct(product.slug);
   const downloads = technicalResources.filter((resource) => resource.product === product.name || resource.product === product.family.name).slice(0, 4);
   const relatedProducts = getV2RelatedProducts(product, productRecords, 4);
@@ -88,9 +97,11 @@ export default async function ConceptBProductDetailPage({ params }: ConceptBProd
                 </Link>
               </div>
             </div>
-            <div className="b2-product-hero-img">
-              <Image src={image.src} alt={image.alt} fill sizes="(max-width: 900px) 100vw, 560px" priority />
-            </div>
+            {kind ? <IndustrialModel kind={kind} image={image} title={product.name} /> : (
+              <div className="b2-product-hero-img">
+                <Image src={image.src} alt={image.alt} fill sizes="(max-width: 900px) 100vw, 560px" priority />
+              </div>
+            )}
           </div>
         </div>
       </section>
