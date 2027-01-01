@@ -31,7 +31,7 @@ const resources = technicalResources.filter((resource) => popularTechnicalResour
 
 export default function ConceptBHomePage() {
   return (
-    <>
+    <div className="industrial-home">
       <section className="industrial-hero" aria-labelledby="hero-title">
         <Image src="/images/homepage-filtration-hero-1600.jpg" alt="Industrial water-treatment equipment with stainless steel pumps, pressure vessels and pipework" fill priority sizes="100vw" className="industrial-hero-bg" />
         <div className="industrial-hero-scrim" aria-hidden="true" />
@@ -185,6 +185,6 @@ export default function ConceptBHomePage() {
           <Link href="/request-quote" className="b2-button">Request a quote <ArrowUpRight size={20}/></Link>
         </div>
       </section>
-    </>
+    </div>
   );
 }
