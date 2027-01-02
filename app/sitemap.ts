@@ -7,6 +7,7 @@ import { absoluteUrl } from "@/lib/seo/site";
 const staticRoutes = [
   "/",
   "/about",
+  "/engineering",
   "/companies",
   "/products",
   "/industries",

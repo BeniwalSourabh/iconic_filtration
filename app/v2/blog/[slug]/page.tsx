@@ -73,7 +73,7 @@ export default async function ConceptBArticlePage({ params }: ConceptBArticlePag
               </Link>
             </div>
           </aside>
-          <article className="grid gap-5">
+          <article className="b2-article grid gap-5">
             {post.sections.map((section) => (
               <section key={section.id} id={section.id} className="b2-data-card scroll-mt-28">
                 <h2 className="text-4xl">{section.title}</h2>

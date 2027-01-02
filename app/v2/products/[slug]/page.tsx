@@ -1,9 +1,11 @@
-import Image from "next/image";
+import { VerifiedViewer } from "@/components/v2/verified-viewer";
+import { ProductVisual } from "@/components/v2/product-visual";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2, Download, FileText, HelpCircle, Layers3, MessageSquareText, ShieldCheck } from "lucide-react";
+
 import { ConceptBSectionHead } from "@/components/v2/concept-b-shell";
-import { getV2ProductBrand, getV2ProductImage, getV2RelatedProducts } from "@/components/v2/product-utils";
+import { getV2ProductBrand, getV2ProductImage, getV2RelatedProducts, getCompanyProductVisual } from "@/components/v2/product-utils";
 import { getCompanyProductsForProduct } from "@/data/company-partners";
 import { getProductBySlug, productRecords } from "@/data/product-taxonomy";
 import { technicalResources } from "@/data/technical-resources";
@@ -36,7 +38,7 @@ export default async function ConceptBProductDetailPage({ params }: ConceptBProd
       description:
         brand === "Hydranautics"
           ? "Global leader in membrane filtration technology."
-          : "Approved product brand for industrial and commercial water-treatment applications.",
+          : "Manufacturer options depend on the selected model and application.",
     },
     {
       label: "Product Family",
@@ -48,7 +50,7 @@ export default async function ConceptBProductDetailPage({ params }: ConceptBProd
     },
     {
       label: "Product Portfolio",
-      value: "150+ Filtration Products",
+      value: "Filtration components",
       description: "RO Membranes, Pressure Vessels, Filter Cartridges, Housings & Accessories.",
     },
     {
@@ -83,14 +85,13 @@ export default async function ConceptBProductDetailPage({ params }: ConceptBProd
                 <Link href={`/request-quote?product=${encodeURIComponent(product.name)}`} className="b2-button">
                   Request Quote <ArrowRight className="h-4 w-4" />
                 </Link>
+                <Link href={"/engineering?tab=Quotation&product="+encodeURIComponent(product.slug)} className="b2-ghost">Add to basket</Link>
                 <Link href="#downloads" className="b2-ghost">
                   Download Centre <Download className="h-4 w-4" />
                 </Link>
               </div>
             </div>
-            <div className="b2-product-hero-img">
-              <Image src={image.src} alt={image.alt} fill sizes="(max-width: 900px) 100vw, 560px" priority />
-            </div>
+            <VerifiedViewer id={product.slug} photo={image}/>
           </div>
         </div>
       </section>
@@ -142,11 +143,10 @@ export default async function ConceptBProductDetailPage({ params }: ConceptBProd
             </div>
           </div>
           <aside className="b2-data-card">
-            <span className="b2-pill">Verified data policy</span>
-            <h2 className="mt-5 text-3xl">No invented specifications.</h2>
+            <span className="b2-pill">Technical support</span>
+            <h2 className="mt-5 text-3xl">Need a model-specific datasheet?</h2>
             <p className="mt-4">
-              Specific technical values are shown only when available through approved datasheets, catalogues, or
-              verified product information. Missing details are handled through quotation follow-up.
+              Share the model number, flow rate and operating conditions. Our team can help you check the relevant specifications.
             </p>
             <Link href={`/contact?product=${encodeURIComponent(product.name)}`} className="b2-link-chip b2-link-strong mt-6">
               Ask Technical Team <ArrowRight className="h-4 w-4" />
@@ -165,11 +165,7 @@ export default async function ConceptBProductDetailPage({ params }: ConceptBProd
             <div className="b2-carousel">
               {companyProducts.map((item) => (
                 <article key={`${item.company.slug}-${item.name}`} className="b2-product">
-                  {item.imagePath ? (
-                    <div className="b2-product-media">
-                      <Image src={item.imagePath} alt={item.imageAlt ?? item.name} fill sizes="390px" />
-                    </div>
-                  ) : null}
+                  <div className="b2-product-media"><ProductVisual image={getCompanyProductVisual(item)} sizes="390px"/></div>
                   <div className="b2-product-body">
                     <div className="b2-pill-row">
                       <span className="b2-pill">{item.company.name}</span>

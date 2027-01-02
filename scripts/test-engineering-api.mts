@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {NextRequest} from "next/server";
+import {POST as quote} from "../app/api/engineering/quote/route.ts";
+import {POST as track} from "../app/api/engineering/track/route.ts";
+delete process.env.DATABASE_URL; delete process.env.NEXTAUTH_SECRET;
+const req=(path:string,data:unknown,origin="https://example.test")=>new NextRequest("https://example.test"+path,{method:"POST",headers:{"Content-Type":"application/json",Origin:origin},body:JSON.stringify(data)});
+const q="/api/engineering/quote",t="/api/engineering/track";
+assert.equal((await quote(req(q,{},"https://other.test"))).status,403);
+assert.equal((await quote(req(q,{}))).status,400);
+const valid={name:"Test User",company:"Test Company",email:"test@example.test",phone:"+919650086963",country:"India",message:"Test",consent:true,items:[{id:"ro-membranes",quantity:2}]};
+assert.equal((await quote(req(q,{...valid,items:[{id:"not-a-catalogue-item",quantity:2}]}))).status,400);
+assert.equal((await quote(req(q,{...valid,items:[{id:"ro-membranes",quantity:-1}]}))).status,400);
+assert.equal((await quote(req(q,valid))).status,503);
+assert.equal((await track(req(t,{},"https://other.test"))).status,403);
+assert.equal((await track(req(t,{reference:"demo",token:"x"}))).status,503);
+console.log("7 API boundary checks passed (invalid input, cross-origin requests, fail-closed configuration). Database not contacted.");

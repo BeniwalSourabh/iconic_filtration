@@ -24,7 +24,7 @@ import { productRecords, productTaxonomy } from "@/data/product-taxonomy";
 import { submitQuoteRequest } from "@/lib/leads/actions";
 
 type ConceptBQuotePageProps = {
-  searchParams?: Promise<{ product?: string; status?: string }>;
+  searchParams?: Promise<{ product?: string; configuration?: string; status?: string }>;
 };
 
 const designations = ["Owner / Director", "Procurement Manager", "Project Engineer", "Consultant", "Plant Manager", "Other"];
@@ -48,7 +48,7 @@ const heroProducts = [
 ];
 const sidebarTrustItems = [
   { label: "Genuine Products", Icon: ShieldCheck },
-  { label: "Authorized Supply", Icon: BadgeCheck },
+  { label: "Product Selection", Icon: BadgeCheck },
   { label: "Trusted Brands", Icon: PackageCheck },
   { label: "Fast Delivery", Icon: Truck },
   { label: "Technical Support", Icon: Wrench },
@@ -304,6 +304,7 @@ export default async function ConceptBQuotePage({ searchParams }: ConceptBQuoteP
                   <span>Requirement / Message</span>
                   <textarea
                     name="message"
+                    defaultValue={typeof params?.configuration === "string" ? params.configuration.slice(0,2000) : ""}
                     className="b2-textarea"
                     placeholder="Describe your product requirement, preferred brand/model, quantity, or any additional information."
                   />

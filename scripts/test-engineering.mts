@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import { catalogueItems,searchCatalogue,recovery } from "../lib/engineering.ts";
+assert.equal(new Set(catalogueItems.map(p=>p.id)).size,catalogueItems.length);
+assert.ok(searchCatalogue("SEKO MS1").length>0);
+assert.ok(searchCatalogue("ro membranes").length>0);
+assert.equal(searchCatalogue("zzzz-unlisted-model").length,0);
+assert.deepEqual(recovery(100,70),{recovery:70,concentrate:30});
+assert.equal(recovery(0,0),null);
+assert.equal(recovery(100,101),null);
+assert.equal(recovery(100,-1),null);
+assert.equal(recovery(Infinity,1),null);
+console.log("9 assertions passed: catalogue identifiers, search, recovery and invalid input.");

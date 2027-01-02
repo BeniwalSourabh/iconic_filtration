@@ -1,57 +1,38 @@
-import { getCompanyProductsForProduct } from "@/data/company-partners";
+import { companyPartners, getCompanyProductsForProduct, type CompanyCatalogProduct } from "@/data/company-partners";
 import type { ProductRecord } from "@/data/product-taxonomy";
 
-export function getV2ProductImage(product: ProductRecord) {
-  const companyProduct = getCompanyProductsForProduct(product.slug).find((item) => item.imagePath);
+export type ProductVisual = { src: string | null; alt: string; caption: string };
+const matches = companyPartners.flatMap(company => company.categories.flatMap(category => category.products.map(product => ({...product, manufacturer: company.name}))));
+const usage = new Map<string,number>();
+for (const p of matches) if (p.imagePath) usage.set(p.imagePath, (usage.get(p.imagePath) ?? 0) + 1);
 
-  if (companyProduct?.imagePath) {
-    return {
-      src: companyProduct.imagePath,
-      alt: companyProduct.imageAlt ?? `${companyProduct.company.name} ${companyProduct.name} product image`,
-    };
-  }
+/** A shared series image is not an exact model photograph. Display it only at category level. */
+export function getCompanyProductVisual(product: CompanyCatalogProduct): ProductVisual {
+  const path = product.imagePath;
+  if (!path || (usage.get(path) ?? 0) > 1) return {src: null, alt: "", caption: "Model-specific photograph pending confirmation"};
+  return {src: path, alt: product.imageAlt ?? product.name, caption: "Existing catalogue image · exact variant subject to confirmation"};
+}
 
-  const imageMap: Record<string, { src: string; alt: string }> = {
-    "ro-membranes": { src: "/partners/hydranautics/products/ld-technology-ro-membranes.webp", alt: "RO membrane elements" },
-    "domestic-ro-membranes": { src: "/partners/hydranautics/products/ld-technology-ro-membranes.webp", alt: "Domestic RO membrane elements" },
-    "ro-housings": { src: "/partners/dax/products/ro-pressure-vessels.webp", alt: "RO pressure vessels" },
-    "frp-vessels": { src: "/partners/dax/products/pressure-vessel-accessories.webp", alt: "FRP vessel accessories" },
-    "dosing-pumps": { src: "/partners/seko/products/kosmo-mm2-dosing-pump.webp", alt: "Industrial dosing pump" },
-    "wastewater-dosing-systems": { src: "/partners/seko/products/tork-ty-dosing-pump.webp", alt: "Wastewater dosing pump" },
-    "wastewater-filtration-systems": { src: "/partners/fenton/products/uf-8585-ultrafiltration-membrane.webp", alt: "Ultrafiltration membrane system" },
-    "wastewater-accessories": { src: "/partners/fenton/products/compact-heavy-duty-oil-skimmer.webp", alt: "Wastewater treatment accessory" },
-    "filter-cartridges": { src: "/blog/industrial-filtration-components.jpg", alt: "Industrial filtration components" },
-    "high-pressure-pumps": { src: "/blog/dosing-pump-selection-fit.jpg", alt: "Industrial pump application" },
+const preferred: Record<string,string> = {
+  "ro-membranes": "cpa-ld-membranes",
+  "ro-housings": "4-inch-end-entry-membrane-housings",
+  "dosing-pumps": "kosmo-mm2",
+  "wastewater-filtration-systems": "uf-8585-ultrafiltration-membrane",
+};
+export function getV2ProductImage(product: ProductRecord): ProductVisual {
+  const items = getCompanyProductsForProduct(product.slug);
+  const item = items.find(p=>p.slug===preferred[product.slug] && p.imagePath) ?? items.find(p=>p.imagePath);
+  if (item?.imagePath) return {
+    src: item.imagePath,
+    alt: item.imageAlt ?? item.name,
+    caption: `Catalogue example · ${item.company.name} ${(usage.get(item.imagePath) ?? 0) > 1 ? "series" : item.name}`,
   };
-
-  return imageMap[product.slug] ?? {
-    src: "/images/homepage-filtration-hero-1600.jpg",
-    alt: `${product.name} product application`,
-  };
+  return {src:null, alt:"",caption:"Product photograph pending confirmation"};
 }
 
 export function getV2ProductBrand(product: ProductRecord) {
-  const companyProduct = getCompanyProductsForProduct(product.slug)[0];
-
-  if (companyProduct?.company.name) {
-    return companyProduct.company.name;
-  }
-
-  const name = product.name.toLowerCase();
-
-  if (name.includes("dosing")) {
-    return "SEKO";
-  }
-
-  if (name.includes("membrane")) {
-    return "Hydranautics";
-  }
-
-  if (name.includes("housing") || name.includes("vessel")) {
-    return "DAX";
-  }
-
-  return "ICONIC";
+  const brands = [...new Set(getCompanyProductsForProduct(product.slug).map(p=>p.company.name))];
+  return brands.length ? brands.join(" / ") : "Brand on request";
 }
 
 export function getV2RelatedProducts(product: ProductRecord, products: ProductRecord[], limit = 4) {

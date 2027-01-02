@@ -33,7 +33,7 @@ export default async function ConceptBDownloadsPage({ searchParams }: ConceptBDo
       <ConceptBPageHero
         eyebrow="Technical Resources"
         title="Technical Resources"
-        description="Search approved product catalogues, datasheets, selection guides, brochures, and company documents without placeholder files or developer-facing text."
+        description="Search approved product catalogues, datasheets, selection guides, brochures, and company documents."
         action={
           <div className="b2-hero-panel">
             <FileStack className="h-9 w-9 text-cyan-300" />
@@ -114,12 +114,13 @@ export default async function ConceptBDownloadsPage({ searchParams }: ConceptBDo
           <div>
             <ConceptBSectionHead
               eyebrow="Download centre"
-              title="Popular Downloads"
+              title="Available downloads"
             />
           </div>
           <div className="b2-resource-list">
+            {!resources.length && <p>No documents match your filters. <Link href="/downloads">Clear filters</Link> or <Link href="/contact">ask for a document</Link>.</p>}
             {resources.map((resource) => (
-              <Link key={resource.href} href={resource.href} className="b2-resource">
+              <div key={resource.href}><Link target="_blank" rel="noopener" href={resource.href} className="b2-resource">
                 <span className="b2-icon-disc">
                   <Download className="h-5 w-5" />
                 </span>
@@ -131,7 +132,7 @@ export default async function ConceptBDownloadsPage({ searchParams }: ConceptBDo
                   <p>{resource.description}</p>
                 </span>
                 <ArrowRight className="h-4 w-4 text-slate-400" />
-              </Link>
+              </Link>{resource.href.startsWith("/") && <a className="b2-link-chip" href={resource.href} download>Download PDF ↓</a>}</div>
             ))}
           </div>
         </div>

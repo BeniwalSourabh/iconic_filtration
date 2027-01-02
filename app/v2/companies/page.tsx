@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck } from "lucide-react";
 import { ConceptBPageHero, ConceptBSectionHead } from "@/components/v2/concept-b-shell";
-import { companyPartners, getCompanyProductHref } from "@/data/company-partners";
+import { companyPartners } from "@/data/company-partners";
 
 export default function ConceptBCompaniesPage() {
   return (
@@ -34,7 +34,7 @@ export default function ConceptBCompaniesPage() {
                 </div>
                 <h2 className="mt-5 text-3xl">{company.name}</h2>
                 <p className="mt-4">{company.summary}</p>
-                <Link href={getCompanyProductHref(company)} className="b2-link-chip b2-link-strong mt-6">
+                <Link href={`/companies/${company.slug}`} className="b2-link-chip b2-link-strong mt-6">
                   View Products <ArrowRight className="h-4 w-4" />
                 </Link>
               </article>

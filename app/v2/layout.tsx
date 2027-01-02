@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ConceptBShell } from "@/components/v2/concept-b-shell";
 import "@/styles/concept-b.css";
+import "@/styles/ocean.css";
 
 export const metadata: Metadata = {
   title: {
