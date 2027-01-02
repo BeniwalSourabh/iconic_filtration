@@ -1,5 +1,6 @@
 "use client";
 
+import {LiquidTabs} from "./liquid-tabs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -25,8 +26,9 @@ export function ConceptBMobileMenu({ links }: { links: MobileMenuLink[] }) {
       </button>
       {open ? (
         <div className="b2-mobile-panel">
-          {links.map((item) => (
-            <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>
+          <LiquidTabs/>
+          {[{label:"Home",href:"/"},...links].map((item) => (
+            <Link key={item.href} data-liquid={item.href} aria-current={pathname===item.href?"page":undefined} href={item.href} onClick={() => setOpen(false)}>
               {item.label}
             </Link>
           ))}
