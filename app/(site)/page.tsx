@@ -1,1 +1,1 @@
-export { default } from "@/app/v2/page";
+export { default } from "@/app/v2/cinematic-home";
